@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#111827" />
+  <meta name="description" content="跨设备同步你的爱壹帆观看记录" />
+  <title>爱壹帆 观看历史</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon192.png" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ==================== Room Setup View ==================== -->
+    <div id="viewRoom" class="view">
+      <div class="room-card">
+        <div class="room-logo">📺</div>
+        <h1 class="room-title">爱壹帆 观看历史</h1>
+        <p class="subtitle">跨设备云同步 · 无需登录</p>
+        <div class="room-actions">
+          <button id="btnCreate" class="btn-primary">创建房间</button>
+          <div class="divider-text"><span>或</span></div>
+          <input id="inputJoin" class="input-join" placeholder="输入房间码" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <button id="btnJoin" class="btn-secondary">加入房间</button>
+        </div>
+        <p class="room-hint">房间码用于同步数据，分享给其他设备即可共享观看记录</p>
+      </div>
+    </div>
+
+    <!-- ==================== History View ==================== -->
+    <div id="viewHistory" class="view" style="display:none">
+      <header class="header">
+        <div class="header-left">
+          <span class="header-logo">📺</span>
+          <span class="header-title">观看历史</span>
+        </div>
+        <div class="header-right">
+          <span class="record-count" id="recordCount"></span>
+          <button class="btn-icon" id="btnClear" title="清空全部历史">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14H6L5 6"></path>
+              <path d="M10 11v6M14 11v6"></path>
+              <path d="M9 6V4h6v2"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="searchInput" placeholder="搜索剧名..." autocomplete="off" />
+        <button class="btn-clear-search" id="btnClearSearch" style="display:none">&times;</button>
+      </div>
+
+      <main class="list-wrap" id="listWrap">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">📺</div>
+          <p class="empty-title">暂无观看记录</p>
+          <p class="empty-hint">前往爱壹帆播放视频后，使用书签工具记录进度</p>
+        </div>
+      </main>
+
+      <nav class="bottom-nav">
+        <button class="nav-btn active" data-view="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>历史</span>
+        </button>
+        <button class="nav-btn" data-view="bookmarklet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span>书签工具</span>
+        </button>
+        <button class="nav-btn" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>设置</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== Bookmarklet View ==================== -->
+    <div id="viewBookmarklet" class="view" style="display:none">
+      <header class="header">
+        <div class="header-left">
+          <button class="btn-icon btn-back" id="btnBackFromBookmarklet">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span class="header-title">书签工具</span>
+        </div>
+      </header>
+
+      <div class="bookmarklet-content" id="bookmarkletContent">
+        <div class="bkm-section">
+          <h2 class="bkm-heading">iPad Safari 书签工具</h2>
+          <p class="bkm-desc">在 iPad Safari 上观看爱壹帆视频时，通过书签一键记录观看进度到云端。</p>
+        </div>
+
+        <div class="bkm-warning" id="bkmWarning" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bkm-warning-icon"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div>
+            <strong>尚未配置 Firebase</strong>
+            <p>请先在 app.js 中填入你的 Firebase 配置信息。</p>
+          </div>
+        </div>
+
+        <div class="bkm-section">
+          <h3 class="bkm-step-title">安装步骤</h3>
+          <div class="bkm-steps">
+            <div class="bkm-step">
+              <div class="step-num">1</div>
+              <div class="step-content">
+                <strong>添加任意书签</strong>
+                <p>在 iPad Safari 中，先随便打开一个网页，点击分享按钮，选择「添加书签」保存。</p>
+              </div>
+            </div>
+            <div class="bkm-step">
+              <div class="step-num">2</div>
+              <div class="step-content">
+                <strong>复制书签代码</strong>
+                <p>点击下方「复制代码」按钮，将书签代码复制到剪贴板。</p>
+              </div>
+            </div>
+            <div class="bkm-step">
+              <div class="step-num">3</div>
+              <div class="step-content">
+                <strong>编辑书签</strong>
+                <p>打开书签列表，找到刚才添加的书签，点击「编辑」，将「网址」栏的内容全部删除，然后粘贴刚才复制的代码。将书签名称改为「记录进度」。</p>
+              </div>
+            </div>
+            <div class="bkm-step">
+              <div class="step-num">4</div>
+              <div class="step-content">
+                <strong>使用书签</strong>
+                <p>以后在爱壹帆观看视频时，点击书签栏中的「记录进度」书签，即可自动将当前观看进度保存到云端。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bkm-section">
+          <h3 class="bkm-step-title">书签代码</h3>
+          <div class="bkm-code-wrap">
+            <div class="bkm-code" id="bkmCode">正在生成...</div>
+            <button class="btn-primary bkm-copy-btn" id="btnCopyBookmarklet">复制代码</button>
+          </div>
+          <p class="bkm-note">桌面浏览器用户：可以直接将下方链接拖拽到书签栏</p>
+          <div class="bkm-drag-wrap">
+            <a class="bkm-drag-link" id="bkmDragLink" href="#">记录爱壹帆进度</a>
+          </div>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <button class="nav-btn" data-view="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>历史</span>
+        </button>
+        <button class="nav-btn active" data-view="bookmarklet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span>书签工具</span>
+        </button>
+        <button class="nav-btn" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>设置</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== Settings View ==================== -->
+    <div id="viewSettings" class="view" style="display:none">
+      <header class="header">
+        <div class="header-left">
+          <button class="btn-icon btn-back" id="btnBackFromSettings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span class="header-title">设置</span>
+        </div>
+      </header>
+
+      <div class="settings-content">
+        <div class="settings-section">
+          <h3 class="settings-label">当前房间</h3>
+          <div class="room-code-display">
+            <span class="room-code-text" id="settingsRoomCode">------</span>
+            <button class="btn-copy-code" id="btnCopyRoomCode" title="复制房间码">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+          <p class="settings-hint">将此房间码分享给其他设备，即可同步观看记录。</p>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="settings-label">数据管理</h3>
+          <button class="btn-danger" id="btnClearAll">清空所有观看记录</button>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="settings-label">退出房间</h3>
+          <p class="settings-hint">退出后将断开与云端的同步连接，本地不保留数据。</p>
+          <button class="btn-outline-danger" id="btnLeaveRoom">退出房间</button>
+        </div>
+
+        <div class="settings-section settings-about">
+          <p class="about-text">爱壹帆观看历史 v1.0</p>
+          <p class="about-text">配合 Chrome 扩展或 iPad 书签工具使用</p>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <button class="nav-btn" data-view="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>历史</span>
+        </button>
+        <button class="nav-btn" data-view="bookmarklet">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          <span>书签工具</span>
+        </button>
+        <button class="nav-btn active" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>设置</span>
+        </button>
+      </nav>
+    </div>
+
+  </div>
+
+  <!-- Toast container -->
+  <div id="toastContainer"></div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
+  <!-- App Logic -->
+  <script src="app.js"></script>
+
+  <!-- PWA Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

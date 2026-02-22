@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "爱壹帆历史记录 (联网版)",
+  "version": "2.0",
+  "description": "自动记录爱壹帆观看历史，跨设备云同步",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "*://*.yfsp.tv/*",
+    "https://firestore.googleapis.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.yfsp.tv/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "爱壹帆观看历史",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

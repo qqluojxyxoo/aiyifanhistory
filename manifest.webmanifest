@@ -1,0 +1,22 @@
+{
+  "name": "爱壹帆观看历史",
+  "short_name": "爱壹帆历史",
+  "description": "跨设备同步你的爱壹帆观看记录",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icons/icon192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

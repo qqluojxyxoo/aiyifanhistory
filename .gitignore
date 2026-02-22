@@ -1,0 +1,4 @@
+.DS_Store
+*.py
+.claude/
+node_modules/
