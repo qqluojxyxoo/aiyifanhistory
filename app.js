@@ -12,9 +12,13 @@ const SUPABASE_URL = 'YOUR_SUPABASE_URL';    // 例: https://xxxx.supabase.co
 const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY'; // 公开 anon key
 
 // ═══════════════════════════════════════════════════════════
-// 初始化 Supabase
+// 初始化 Supabase (延迟到配置填写后)
 // ═══════════════════════════════════════════════════════════
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_CONFIGURED = SUPABASE_URL && SUPABASE_URL.indexOf('YOUR_') === -1;
+let supabaseClient = null;
+if (SUPABASE_CONFIGURED) {
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+}
 
 // ═══════════════════════════════════════════════════════════
 // 全局状态
@@ -125,7 +129,7 @@ function joinRoom(code) {
 
 function leaveRoom() {
   if (realtimeChannel) {
-    supabase.removeChannel(realtimeChannel);
+    supabaseClient.removeChannel(realtimeChannel);
     realtimeChannel = null;
   }
   roomCode = '';
@@ -159,7 +163,8 @@ function fromRow(row) {
 
 /** 加载所有记录 */
 async function fetchRecords() {
-  var { data, error } = await supabase
+  if (!supabaseClient) { filterAndRender(); return; }
+  var { data, error } = await supabaseClient
     .from('records')
     .select('*')
     .eq('room_code', roomCode)
@@ -178,15 +183,16 @@ async function fetchRecords() {
 
 /** 启动实时监听 */
 function startListening() {
+  if (!supabaseClient) { filterAndRender(); return; }
   if (realtimeChannel) {
-    supabase.removeChannel(realtimeChannel);
+    supabaseClient.removeChannel(realtimeChannel);
   }
 
   // 先拉取一次全部数据
   fetchRecords();
 
   // 然后监听变更
-  realtimeChannel = supabase
+  realtimeChannel = supabaseClient
     .channel('records-' + roomCode)
     .on(
       'postgres_changes',
@@ -210,7 +216,7 @@ function startListening() {
 
 async function deleteRecord(seriesId, episodeId) {
   var docId = seriesId + '_' + episodeId;
-  var { error } = await supabase
+  var { error } = await supabaseClient
     .from('records')
     .delete()
     .eq('id', docId)
@@ -233,7 +239,7 @@ async function clearAllRecords() {
     return;
   }
 
-  var { error } = await supabase
+  var { error } = await supabaseClient
     .from('records')
     .delete()
     .eq('room_code', roomCode);
