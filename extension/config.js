@@ -8,6 +8,6 @@
  * 4. 将下方占位符替换为你的真实配置
  */
 const SUPABASE_CONFIG = {
-  supabaseUrl: "YOUR_SUPABASE_URL",    // 例: https://xxxx.supabase.co
-  supabaseKey: "YOUR_SUPABASE_ANON_KEY" // 公开 anon key（不是 service_role key）
+  supabaseUrl: "https://vnfszezyjppenbdnrkas.supabase.co",
+  supabaseKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuZnN6ZXp5anBwZW5iZG5ya2FzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE4NjA4NDEsImV4cCI6MjA4NzQzNjg0MX0.kP1lKCMIkx-0WCJqllL_uhtPQrmHN2wbW7eMaBMnYyo"
 };

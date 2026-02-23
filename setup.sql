@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS records (
   episode       TEXT DEFAULT '',
   thumbnail     TEXT DEFAULT '',
   url           TEXT DEFAULT '',
-  current_time  INTEGER DEFAULT 0,      -- 当前播放秒数
+  "current_time" INTEGER DEFAULT 0,     -- 当前播放秒数 (需加引号, PostgreSQL 保留字)
   duration      INTEGER DEFAULT 0,      -- 总时长秒数
   progress      INTEGER DEFAULT 0,      -- 进度百分比 0-100
   last_watched  BIGINT DEFAULT 0,       -- 最后观看时间 (毫秒时间戳)
