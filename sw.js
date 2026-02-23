@@ -43,11 +43,10 @@ self.addEventListener('fetch', function(event) {
   // 跳过非 GET 请求
   if (event.request.method !== 'GET') return;
 
-  // 跳过 Firebase/外部 API 请求（不缓存动态数据）
+  // 跳过 Supabase/外部 API 请求（不缓存动态数据）
   var url = event.request.url;
-  if (url.indexOf('firestore.googleapis.com') !== -1 ||
-      url.indexOf('gstatic.com') !== -1 ||
-      url.indexOf('googleapis.com') !== -1) {
+  if (url.indexOf('supabase.co') !== -1 ||
+      url.indexOf('cdn.jsdelivr.net') !== -1) {
     return;
   }
 

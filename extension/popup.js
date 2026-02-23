@@ -40,15 +40,15 @@
   let currentRoomCode = null;
   let allRecords = []; // 合并后的完整记录列表
   let settingsOpen = false;
-  let firebaseConfigured = false;
+  let supabaseConfigured = false;
 
   // ─── 初始化 ────────────────────────────────────────────────
   async function init() {
-    // 检查 Firebase 配置
-    firebaseConfigured =
-      FIREBASE_CONFIG &&
-      FIREBASE_CONFIG.projectId &&
-      FIREBASE_CONFIG.projectId !== 'YOUR_PROJECT_ID';
+    // 检查 Supabase 配置
+    supabaseConfigured =
+      SUPABASE_CONFIG &&
+      SUPABASE_CONFIG.supabaseUrl &&
+      SUPABASE_CONFIG.supabaseUrl !== 'YOUR_SUPABASE_URL';
 
     // 读取房间码
     const data = await chrome.storage.local.get('roomCode');
@@ -88,12 +88,12 @@
 
   // ─── 同步状态指示 ──────────────────────────────────────────
   function updateSyncDot() {
-    if (currentRoomCode && firebaseConfigured) {
+    if (currentRoomCode && supabaseConfigured) {
       syncDot.classList.add('connected');
       syncDot.title = `已连接 · 房间 ${currentRoomCode}`;
     } else {
       syncDot.classList.remove('connected');
-      syncDot.title = currentRoomCode ? '未配置 Firebase' : '未设置房间';
+      syncDot.title = currentRoomCode ? '未配置 Supabase' : '未设置房间';
     }
   }
 
@@ -196,13 +196,13 @@
       const localHistory = localData[STORAGE_KEY] || {};
       const localRecords = Object.values(localHistory);
 
-      // 2. 加载云端记录（如果有房间码且 Firebase 已配置）
+      // 2. 加载云端记录（如果有房间码且 Supabase 已配置）
       let cloudRecords = [];
-      if (currentRoomCode && firebaseConfigured) {
+      if (currentRoomCode && supabaseConfigured) {
         try {
-          const sync = new FirebaseSync(
-            FIREBASE_CONFIG.projectId,
-            FIREBASE_CONFIG.apiKey
+          const sync = new SupabaseSync(
+            SUPABASE_CONFIG.supabaseUrl,
+            SUPABASE_CONFIG.supabaseKey
           );
           cloudRecords = await sync.listRecords(currentRoomCode);
         } catch (err) {
@@ -411,11 +411,11 @@
       await chrome.storage.local.set({ [STORAGE_KEY]: history });
 
       // 从云端删除
-      if (currentRoomCode && firebaseConfigured) {
+      if (currentRoomCode && supabaseConfigured) {
         try {
-          const sync = new FirebaseSync(
-            FIREBASE_CONFIG.projectId,
-            FIREBASE_CONFIG.apiKey
+          const sync = new SupabaseSync(
+            SUPABASE_CONFIG.supabaseUrl,
+            SUPABASE_CONFIG.supabaseKey
           );
           await sync.deleteRecord(currentRoomCode, record.seriesId, record.episodeId);
         } catch (err) {
@@ -474,11 +474,11 @@
       await chrome.storage.local.set({ [STORAGE_KEY]: {} });
 
       // 清空云端
-      if (currentRoomCode && firebaseConfigured) {
+      if (currentRoomCode && supabaseConfigured) {
         try {
-          const sync = new FirebaseSync(
-            FIREBASE_CONFIG.projectId,
-            FIREBASE_CONFIG.apiKey
+          const sync = new SupabaseSync(
+            SUPABASE_CONFIG.supabaseUrl,
+            SUPABASE_CONFIG.supabaseKey
           );
           await sync.deleteAllRecords(currentRoomCode);
         } catch (err) {

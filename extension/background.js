@@ -3,7 +3,7 @@
  *
  * 负责：
  * 1. 接收 content.js 发来的 syncRecord 消息
- * 2. 读取 roomCode，如果存在则通过 FirebaseSync 同步到云端
+ * 2. 读取 roomCode，如果存在则通过 SupabaseSync 同步到云端
  * 3. 安装时输出日志
  */
 'use strict';
@@ -66,9 +66,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
  * 同步一条记录到云端
  */
 async function handleSyncRecord(record) {
-  // 检查 Firebase 配置是否已填写
-  if (!FIREBASE_CONFIG.projectId || FIREBASE_CONFIG.projectId === 'YOUR_PROJECT_ID') {
-    console.warn('[background] Firebase 尚未配置，跳过云同步');
+  // 检查 Supabase 配置是否已填写
+  if (!SUPABASE_CONFIG.supabaseUrl || SUPABASE_CONFIG.supabaseUrl === 'YOUR_SUPABASE_URL') {
+    console.warn('[background] Supabase 尚未配置，跳过云同步');
     return null;
   }
 
@@ -79,7 +79,7 @@ async function handleSyncRecord(record) {
     return null;
   }
 
-  const sync = new FirebaseSync(FIREBASE_CONFIG.projectId, FIREBASE_CONFIG.apiKey);
+  const sync = new SupabaseSync(SUPABASE_CONFIG.supabaseUrl, SUPABASE_CONFIG.supabaseKey);
   return await sync.upsert(roomCode, record);
 }
 
@@ -87,14 +87,14 @@ async function handleSyncRecord(record) {
  * 从云端删除一条记录
  */
 async function handleDeleteRecord(seriesId, episodeId) {
-  if (!FIREBASE_CONFIG.projectId || FIREBASE_CONFIG.projectId === 'YOUR_PROJECT_ID') {
+  if (!SUPABASE_CONFIG.supabaseUrl || SUPABASE_CONFIG.supabaseUrl === 'YOUR_SUPABASE_URL') {
     return false;
   }
 
   const { roomCode } = await chrome.storage.local.get('roomCode');
   if (!roomCode) return false;
 
-  const sync = new FirebaseSync(FIREBASE_CONFIG.projectId, FIREBASE_CONFIG.apiKey);
+  const sync = new SupabaseSync(SUPABASE_CONFIG.supabaseUrl, SUPABASE_CONFIG.supabaseKey);
   return await sync.deleteRecord(roomCode, seriesId, episodeId);
 }
 
@@ -102,14 +102,14 @@ async function handleDeleteRecord(seriesId, episodeId) {
  * 删除云端所有记录
  */
 async function handleDeleteAllRecords() {
-  if (!FIREBASE_CONFIG.projectId || FIREBASE_CONFIG.projectId === 'YOUR_PROJECT_ID') {
+  if (!SUPABASE_CONFIG.supabaseUrl || SUPABASE_CONFIG.supabaseUrl === 'YOUR_SUPABASE_URL') {
     return false;
   }
 
   const { roomCode } = await chrome.storage.local.get('roomCode');
   if (!roomCode) return false;
 
-  const sync = new FirebaseSync(FIREBASE_CONFIG.projectId, FIREBASE_CONFIG.apiKey);
+  const sync = new SupabaseSync(SUPABASE_CONFIG.supabaseUrl, SUPABASE_CONFIG.supabaseKey);
   return await sync.deleteAllRecords(roomCode);
 }
 
@@ -117,13 +117,13 @@ async function handleDeleteAllRecords() {
  * 从云端获取所有记录
  */
 async function handleFetchCloudRecords() {
-  if (!FIREBASE_CONFIG.projectId || FIREBASE_CONFIG.projectId === 'YOUR_PROJECT_ID') {
+  if (!SUPABASE_CONFIG.supabaseUrl || SUPABASE_CONFIG.supabaseUrl === 'YOUR_SUPABASE_URL') {
     return [];
   }
 
   const { roomCode } = await chrome.storage.local.get('roomCode');
   if (!roomCode) return [];
 
-  const sync = new FirebaseSync(FIREBASE_CONFIG.projectId, FIREBASE_CONFIG.apiKey);
+  const sync = new SupabaseSync(SUPABASE_CONFIG.supabaseUrl, SUPABASE_CONFIG.supabaseKey);
   return await sync.listRecords(roomCode);
 }

@@ -104,8 +104,8 @@
         <div class="bkm-warning" id="bkmWarning" style="display:none">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="bkm-warning-icon"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           <div>
-            <strong>尚未配置 Firebase</strong>
-            <p>请先在 app.js 中填入你的 Firebase 配置信息。</p>
+            <strong>尚未配置 Supabase</strong>
+            <p>请先在 app.js 中填入你的 Supabase 配置信息。</p>
           </div>
         </div>
 
@@ -233,9 +233,8 @@
   <!-- Toast container -->
   <div id="toastContainer"></div>
 
-  <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <!-- App Logic -->
   <script src="app.js"></script>

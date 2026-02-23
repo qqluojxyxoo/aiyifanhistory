@@ -6,7 +6,7 @@
   "permissions": ["storage"],
   "host_permissions": [
     "*://*.yfsp.tv/*",
-    "https://firestore.googleapis.com/*"
+    "https://*.supabase.co/*"
   ],
   "background": {
     "service_worker": "background.js"

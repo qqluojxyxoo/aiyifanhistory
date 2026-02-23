@@ -1,211 +1,145 @@
 /**
- * FirebaseSync - Firestore REST API 同步助手
+ * SupabaseSync - Supabase REST API 同步助手
  *
- * 使用 Firestore REST API 进行增删改查，无需引入 Firebase SDK。
- * 文档路径: rooms/{roomCode}/records/{seriesId}_{episodeId}
+ * 使用 Supabase PostgREST API 进行增删改查，无需引入 SDK。
+ * 表名: records
+ * 主键: id (格式: {seriesId}_{episodeId})
+ * 筛选: room_code 字段
  */
 'use strict';
 
-class FirebaseSync {
+class SupabaseSync {
   /**
-   * @param {string} projectId - Firebase 项目 ID
-   * @param {string} apiKey    - Firebase Web API Key
+   * @param {string} url     - Supabase 项目 URL (如 https://xxxx.supabase.co)
+   * @param {string} anonKey - Supabase 公开 anon key
    */
-  constructor(projectId, apiKey) {
-    this.projectId = projectId;
-    this.apiKey = apiKey;
-    this.baseUrl = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents`;
+  constructor(url, anonKey) {
+    this.restUrl = `${url}/rest/v1`;
+    this.anonKey = anonKey;
   }
 
-  // ─── 字段转换 ──────────────────────────────────────────────
-
-  /**
-   * 将普通 JS 对象转为 Firestore 字段格式
-   * @param {Object} obj - 普通 JS 对象
-   * @returns {Object} Firestore fields 对象
-   */
-  toFirestoreDoc(obj) {
-    const fields = {};
-    for (const [key, value] of Object.entries(obj)) {
-      if (typeof value === 'string') {
-        fields[key] = { stringValue: value };
-      } else if (typeof value === 'number') {
-        // 判断整数还是浮点
-        if (Number.isInteger(value)) {
-          fields[key] = { integerValue: String(value) };
-        } else {
-          fields[key] = { doubleValue: value };
-        }
-      } else if (typeof value === 'boolean') {
-        fields[key] = { booleanValue: value };
-      } else if (value === null || value === undefined) {
-        fields[key] = { nullValue: null };
-      } else {
-        // 其他类型统一转为字符串
-        fields[key] = { stringValue: String(value) };
-      }
-    }
-    return fields;
+  /** 通用请求头 */
+  _headers(extra = {}) {
+    return {
+      'apikey': this.anonKey,
+      'Authorization': `Bearer ${this.anonKey}`,
+      'Content-Type': 'application/json',
+      ...extra,
+    };
   }
 
-  /**
-   * 将 Firestore 文档字段转回普通 JS 对象
-   * @param {Object} doc - Firestore 文档（含 fields 字段）
-   * @returns {Object} 普通 JS 对象
-   */
-  fromFirestoreDoc(doc) {
-    if (!doc || !doc.fields) return {};
-    const obj = {};
-    for (const [key, valueObj] of Object.entries(doc.fields)) {
-      if ('stringValue' in valueObj) {
-        obj[key] = valueObj.stringValue;
-      } else if ('integerValue' in valueObj) {
-        obj[key] = parseInt(valueObj.integerValue, 10);
-      } else if ('doubleValue' in valueObj) {
-        obj[key] = valueObj.doubleValue;
-      } else if ('booleanValue' in valueObj) {
-        obj[key] = valueObj.booleanValue;
-      } else if ('nullValue' in valueObj) {
-        obj[key] = null;
-      } else if ('timestampValue' in valueObj) {
-        obj[key] = new Date(valueObj.timestampValue).getTime();
-      } else {
-        obj[key] = null;
-      }
-    }
-    return obj;
+  /** 将 camelCase 记录转为 snake_case 行 */
+  _toRow(roomCode, record) {
+    return {
+      id: `${record.seriesId}_${record.episodeId}`,
+      room_code: roomCode,
+      series_id: record.seriesId,
+      episode_id: record.episodeId,
+      series_title: record.seriesTitle || '',
+      episode: record.episode || '',
+      thumbnail: record.thumbnail || '',
+      url: record.url || '',
+      current_time: record.currentTime || 0,
+      duration: record.duration || 0,
+      progress: record.progress || 0,
+      last_watched: record.lastWatched || Date.now(),
+      device: record.device || 'Chrome 扩展',
+    };
+  }
+
+  /** 将 snake_case 行转为 camelCase 记录 */
+  _fromRow(row) {
+    return {
+      seriesId:    row.series_id,
+      episodeId:   row.episode_id,
+      seriesTitle: row.series_title,
+      episode:     row.episode,
+      thumbnail:   row.thumbnail,
+      url:         row.url,
+      currentTime: Number(row.current_time) || 0,
+      duration:    Number(row.duration) || 0,
+      progress:    Number(row.progress) || 0,
+      lastWatched: Number(row.last_watched) || 0,
+      device:      row.device || '',
+    };
   }
 
   // ─── CRUD 操作 ─────────────────────────────────────────────
 
-  /**
-   * 创建或更新一条观看记录（PATCH upsert）
-   * @param {string} roomCode - 房间码
-   * @param {Object} record   - 观看记录对象
-   */
+  /** 创建或更新一条观看记录（upsert） */
   async upsert(roomCode, record) {
-    const docId = `${record.seriesId}_${record.episodeId}`;
-    const url = `${this.baseUrl}/rooms/${roomCode}/records/${docId}?key=${this.apiKey}`;
-    const body = {
-      fields: this.toFirestoreDoc(record),
-    };
-
+    const row = this._toRow(roomCode, record);
     try {
-      const resp = await fetch(url, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
+      const resp = await fetch(`${this.restUrl}/records`, {
+        method: 'POST',
+        headers: this._headers({
+          'Prefer': 'resolution=merge-duplicates,return=minimal',
+        }),
+        body: JSON.stringify(row),
       });
-
       if (!resp.ok) {
-        const errText = await resp.text();
-        console.error('[FirebaseSync] upsert 失败:', resp.status, errText);
+        console.error('[SupabaseSync] upsert 失败:', resp.status, await resp.text());
         return null;
       }
-
-      const data = await resp.json();
-      return this.fromFirestoreDoc(data);
+      return row;
     } catch (err) {
-      console.error('[FirebaseSync] upsert 网络错误:', err);
+      console.error('[SupabaseSync] upsert 网络错误:', err);
       return null;
     }
   }
 
-  /**
-   * 获取房间内所有观看记录
-   * @param {string} roomCode - 房间码
-   * @returns {Array} 记录数组
-   */
+  /** 获取房间内所有观看记录 */
   async listRecords(roomCode) {
-    const url = `${this.baseUrl}/rooms/${roomCode}/records?pageSize=500&key=${this.apiKey}`;
-
     try {
-      const resp = await fetch(url, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-
+      const resp = await fetch(
+        `${this.restUrl}/records?room_code=eq.${encodeURIComponent(roomCode)}&order=last_watched.desc&limit=500`,
+        { headers: this._headers() }
+      );
       if (!resp.ok) {
-        const errText = await resp.text();
-        console.error('[FirebaseSync] listRecords 失败:', resp.status, errText);
+        console.error('[SupabaseSync] listRecords 失败:', resp.status);
         return [];
       }
-
-      const data = await resp.json();
-      if (!data.documents) return [];
-
-      return data.documents.map((doc) => this.fromFirestoreDoc(doc));
+      const rows = await resp.json();
+      return rows.map(r => this._fromRow(r));
     } catch (err) {
-      console.error('[FirebaseSync] listRecords 网络错误:', err);
+      console.error('[SupabaseSync] listRecords 网络错误:', err);
       return [];
     }
   }
 
-  /**
-   * 删除一条观看记录
-   * @param {string} roomCode  - 房间码
-   * @param {string} seriesId  - 剧集 ID
-   * @param {string} episodeId - 集数 ID
-   */
+  /** 删除一条观看记录 */
   async deleteRecord(roomCode, seriesId, episodeId) {
-    const docId = `${seriesId}_${episodeId}`;
-    const url = `${this.baseUrl}/rooms/${roomCode}/records/${docId}?key=${this.apiKey}`;
-
+    const id = `${seriesId}_${episodeId}`;
     try {
-      const resp = await fetch(url, {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-      });
-
+      const resp = await fetch(
+        `${this.restUrl}/records?id=eq.${encodeURIComponent(id)}&room_code=eq.${encodeURIComponent(roomCode)}`,
+        { method: 'DELETE', headers: this._headers() }
+      );
       if (!resp.ok) {
-        const errText = await resp.text();
-        console.error('[FirebaseSync] deleteRecord 失败:', resp.status, errText);
+        console.error('[SupabaseSync] deleteRecord 失败:', resp.status);
         return false;
       }
-
       return true;
     } catch (err) {
-      console.error('[FirebaseSync] deleteRecord 网络错误:', err);
+      console.error('[SupabaseSync] deleteRecord 网络错误:', err);
       return false;
     }
   }
 
-  /**
-   * 删除房间内所有观看记录
-   * @param {string} roomCode - 房间码
-   */
+  /** 删除房间内所有观看记录 */
   async deleteAllRecords(roomCode) {
     try {
-      // 先获取所有记录
-      const url = `${this.baseUrl}/rooms/${roomCode}/records?pageSize=500&key=${this.apiKey}`;
-      const resp = await fetch(url, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-      });
-
+      const resp = await fetch(
+        `${this.restUrl}/records?room_code=eq.${encodeURIComponent(roomCode)}`,
+        { method: 'DELETE', headers: this._headers() }
+      );
       if (!resp.ok) {
-        console.error('[FirebaseSync] deleteAllRecords - 获取列表失败');
+        console.error('[SupabaseSync] deleteAllRecords 失败:', resp.status);
         return false;
       }
-
-      const data = await resp.json();
-      if (!data.documents || data.documents.length === 0) return true;
-
-      // 逐个删除
-      const deletePromises = data.documents.map((doc) => {
-        // doc.name 格式: projects/.../documents/rooms/{roomCode}/records/{docId}
-        const deleteUrl = `https://firestore.googleapis.com/v1/${doc.name}?key=${this.apiKey}`;
-        return fetch(deleteUrl, {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-        });
-      });
-
-      await Promise.all(deletePromises);
-      console.log(`[FirebaseSync] 已删除 ${data.documents.length} 条云端记录`);
       return true;
     } catch (err) {
-      console.error('[FirebaseSync] deleteAllRecords 网络错误:', err);
+      console.error('[SupabaseSync] deleteAllRecords 网络错误:', err);
       return false;
     }
   }
